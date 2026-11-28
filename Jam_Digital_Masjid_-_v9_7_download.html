@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jam Digital Masjid</title>
+<!--
+  =============================================================================
+  CATATAN / PANDUAN FONT OFFLINE:
+  =============================================================================
+  1. File ini 100% OFFLINE (tidak memuat Google Fonts / CDN eksternal apa pun)
+     sehingga langsung berjalan cepat di TV/tablet tanpa koneksi internet.
+  2. Tampilan menggunakan font sistem lokal yang bersih dan tegas:
+     - Nama Masjid : Georgia, "Times New Roman", serif
+     - Angka & Teks: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+  3. OPSIONAL: Jika suatu saat Anda ingin memakai file font lokal (.woff2 / .ttf)
+     dari folder assets/, cukup tambahkan @font-face di dalam tag <style>, contoh:
+
+     @font-face {
+       font-family: "MasjidDisplay";
+       src: url("assets/fonts/NamaFont.woff2") format("woff2"),
+            url("assets/fonts/NamaFont.ttf") format("truetype");
+       font-weight: 700;
+       font-display: swap;
+     }
+     Lalu ganti font-family di CSS menjadi "MasjidDisplay", sans-serif.
+  =============================================================================
+-->
+<style>
+:root{
+  --bg:#0c2822;
+  --bg2:#12382f;
+  --bg3:#0e2e26;
+  --gold:#e6b655;
+  --text:#f4ecd8;
+  --mute:#9fb8ae;
+  --line:#3c6e5d;
+  --hot:#f08a5d;
+  --font-serif: Georgia, "Times New Roman", Times, serif;
+  --font-sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:inherit;margin:0}
+html,body{
+  height:100%;
+  width:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  overflow:hidden;
+}
+
+/* LAYOUT UTAMA: 1 LAYAR PENUH TANPA OVERFLOW */
+body{
+  display:grid;
+  grid-template-rows:auto minmax(0, 1fr) auto auto;
+  gap:clamp(4px, 1vh, 14px);
+  padding:clamp(6px, 1.4vh, 20px) clamp(10px, 2vw, 36px) 0;
+}
+
+/* HEADER RINGKAS DENGAN NAMA MASJID & NAMA YAYASAN */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  border-bottom:2px solid var(--line);
+  padding-bottom:clamp(4px, .75vh, 10px);
+  gap:12px;
+}
+.brand-block{
+  min-width:0;
+}
+h1{
+  font-family:var(--font-serif);
+  font-size:clamp(18px, min(3.2vw, 4.9vh), 64px);
+  color:var(--gold);
+  line-height:1;
+}
+.meta-line{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  color:var(--mute);
+  font-size:clamp(10.5px, min(1.22vw, 1.9vh), 24px);
+  margin-top:3px;
+  line-height:1.15;
+}
+.foundation-tag{
+  color:var(--text);
+  font-weight:600;
+}
+.meta-sep{
+  color:var(--line);
+  font-weight:700;
+}
+.dates{
+  text-align:right;
+  font-size:clamp(12px, min(1.6vw, 2.45vh), 32px);
+  font-weight:600;
+  line-height:1.18;
+  flex-shrink:0;
+}
+.dates span{color:var(--gold)}
+
+/* MAIN 2-KOLOM */
+main{
+  display:grid;
+  grid-template-columns:1.36fr 1.06fr;
+  gap:clamp(8px, 1.6vw, 28px);
+  min-height:0;
+  min-width:0;
+  align-items:stretch;
+}
+
+/* KOLOM KIRI: JAM + COUNTDOWN + GALERI */
+.left-col{
+  display:grid;
+  grid-template-rows:auto minmax(0, 1fr);
+  gap:clamp(6px, 1.2vh, 16px);
+  min-height:0;
+  min-width:0;
+}
+.top-time{
+  display:grid;
+  grid-template-columns:1.14fr 1fr;
+  align-items:center;
+  gap:clamp(8px, 1.4vw, 24px);
+  padding:0 4px;
+  transition:grid-template-columns .35s ease;
+}
+.top-time.critical-focus{
+  grid-template-columns:0.86fr 1.28fr;
+}
+
+.clock{
+  font-size:clamp(42px, min(10.6vw, 18.8vh), 224px);
+  font-weight:700;
+  line-height:.92;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  transition:font-size .35s ease, opacity .35s ease;
+}
+.clock small{
+  font-size:.28em;
+  color:var(--gold);
+  margin-left:.08em;
+  font-weight:700;
+}
+.top-time.critical-focus .clock{
+  font-size:clamp(34px, min(7.8vw, 13.5vh), 160px);
+  opacity:.88;
+}
+
+/* PANEL STATUS WAKTU SALAT */
+.status{
+  text-align:center;
+  padding:clamp(5px, .8vh, 14px) clamp(6px, .9vw, 18px);
+  border-radius:clamp(6px, .9vw, 16px);
+  border:2px solid transparent;
+  transition:border-color .35s, background .35s, padding .35s, transform .35s;
+  min-width:0;
+}
+.status.pre-azan{
+  border-color:var(--gold);
+  background:rgba(230,182,85,.16);
+}
+.status.azan{
+  border-color:var(--gold);
+  background:rgba(230,182,85,.24);
+}
+.status.iq{
+  border-color:var(--hot);
+  background:rgba(240,138,93,.1);
+}
+.status.pre-iq{
+  border-color:var(--hot);
+  background:rgba(240,138,93,.26);
+}
+.status.iq-now{
+  border-color:var(--gold);
+  background:#3a2f12;
+}
+
+/* PENONJOLAN KONTEKSTUAL SAAT FASE KRITIS */
+.status.is-critical{
+  padding:clamp(7px, 1.1vh, 18px) clamp(8px, 1.1vw, 22px);
+  box-shadow:0 0 0 1px rgba(230,182,85,.22), 0 8px 24px rgba(0,0,0,.32);
+}
+.status.is-critical .label{
+  font-size:clamp(12px, min(1.55vw, 2.4vh), 32px);
+  color:var(--text);
+}
+.status.is-critical .name{
+  font-size:clamp(24px, min(4vw, 6.2vh), 82px);
+  line-height:1.04;
+}
+.status.is-critical .count{
+  font-size:clamp(28px, min(5.4vw, 8.4vh), 114px);
+  line-height:1.02;
+}
+.status.is-critical .count.msg-mode{
+  font-size:clamp(16px, min(2.65vw, 4.1vh), 54px);
+  line-height:1.12;
+  margin-top:4px;
+}
+
+.label{
+  font-size:clamp(10px, min(1.3vw, 2vh), 26px);
+  color:var(--mute);
+  font-weight:600;
+}
+.name{
+  font-size:clamp(20px, min(3.3vw, 5vh), 66px);
+  font-weight:700;
+  color:var(--gold);
+  line-height:1.08;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.count{
+  font-size:clamp(22px, min(4.2vw, 6.5vh), 88px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  line-height:1.05;
+}
+.count.msg-mode{
+  font-size:clamp(14px, min(2.1vw, 3.2vh), 42px);
+  font-weight:700;
+  color:var(--text);
+  line-height:1.15;
+  margin-top:2px;
+}
+.iq .name,.iq .count,.pre-iq .name,.pre-iq .count{color:var(--hot)}
+.pre-azan .count{color:var(--gold)}
+
+/* GALERI / CAROUSEL OTOMATIS (1 FOTO PER TAMPIL, SLIDE KE KANAN) */
+.gallery-box{
+  position:relative;
+  background:var(--bg2);
+  border:2px solid var(--line);
+  border-radius:clamp(8px, 1vw, 18px);
+  padding:clamp(6px, 1.1vh, 16px) clamp(8px, 1vw, 18px) clamp(5px, .8vh, 12px);
+  display:grid;
+  grid-template-rows:minmax(0, 1fr) auto;
+  gap:clamp(4px, .6vh, 10px);
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+.gallery-viewport{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-height:0;
+  min-width:0;
+  border-radius:clamp(5px, .7vw, 12px);
+  overflow:hidden;
+  background:var(--bg3);
+  border:1px solid rgba(159,184,174,.22);
+}
+.gallery-track{
+  display:flex;
+  width:100%;
+  height:100%;
+  will-change:transform;
+}
+.gallery-item{
+  flex:0 0 100%;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.gallery-item img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.gallery-placeholder{
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:var(--mute);
+  font-size:clamp(11px, min(1.25vw, 1.9vh), 22px);
+  text-align:center;
+  padding:12px;
+  word-break:break-word;
+  background:linear-gradient(145deg,rgba(230,182,85,.08),rgba(12,40,34,.6));
+}
+.gallery-placeholder svg{
+  width:clamp(22px, min(3vw, 4.5vh), 46px);
+  height:clamp(22px, min(3vw, 4.5vh), 46px);
+  stroke:var(--gold);
+  opacity:.8;
+  flex-shrink:0;
+}
+.gallery-footer{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.gal-dots{display:flex;gap:6px;align-items:center}
+.gal-dot{
+  width:clamp(5px, .5vw, 9px);
+  height:clamp(5px, .5vw, 9px);
+  border-radius:50%;
+  background:var(--line);
+  transition:background .3s,transform .3s;
+}
+.gal-dot.active{background:var(--gold);transform:scale(1.25)}
+.gal-caption{
+  font-size:clamp(11px, min(1.25vw, 1.9vh), 22px);
+  color:var(--text);
+  font-weight:600;
+  text-align:center;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+
+/* KOLOM KANAN: LAPORAN KEUANGAN + AGENDA MENDATANG + SLOT RAMADAN / HARI BESAR */
+.right-col{
+  display:grid;
+  grid-template-rows:0.78fr 0.94fr 0.88fr;
+  gap:clamp(5px, .95vh, 14px);
+  min-height:0;
+  min-width:0;
+}
+.right-col.no-bottom{
+  grid-template-rows:0.84fr 1fr;
+}
+.panel{
+  background:var(--bg2);
+  border:2px solid var(--line);
+  border-radius:clamp(8px, 1vw, 18px);
+  padding:clamp(4px, .75vh, 12px) clamp(8px, 1.1vw, 20px);
+  display:grid;
+  grid-template-rows:auto minmax(0, 1fr);
+  gap:clamp(2px, .45vh, 7px);
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+.panel-title{
+  font-size:clamp(12.5px, min(1.55vw, 2.4vh), 30px);
+  font-weight:700;
+  color:var(--gold);
+  text-align:center;
+  line-height:1.1;
+}
+
+/* LAPORAN KEUANGAN RINGKAS & PADAT */
+.finance-body{
+  display:grid;
+  grid-template-columns:minmax(0, 1.82fr) minmax(0, .68fr);
+  gap:clamp(5px, .75vw, 14px);
+  min-height:0;
+  min-width:0;
+  align-items:stretch;
+}
+.fin-list{
+  display:grid;
+  grid-template-rows:repeat(3, minmax(0, 1fr));
+  gap:clamp(2px, .3vh, 5px);
+  min-height:0;
+  min-width:0;
+}
+.fin-pair{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:clamp(5px, .65vw, 12px);
+  min-height:0;
+  min-width:0;
+  align-items:center;
+}
+.fin-row{
+  display:flex;
+  align-items:center;
+  gap:clamp(4px, .5vw, 9px);
+  min-height:0;
+  min-width:0;
+}
+.fin-ico{
+  width:clamp(17px, min(1.75vw, 2.8vh), 32px);
+  height:clamp(17px, min(1.75vw, 2.8vh), 32px);
+  border-radius:50%;
+  background:rgba(230,182,85,.14);
+  border:1.5px solid var(--gold);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  color:var(--gold);
+  font-weight:700;
+  font-size:clamp(7.5px, min(.75vw, 1.15vh), 13px);
+}
+.fin-ico svg{width:56%;height:56%;stroke:var(--gold);fill:none;stroke-width:2.1}
+.fin-info{
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  line-height:1.06;
+}
+.fin-lbl{
+  font-size:clamp(8px, min(.82vw, 1.25vh), 15px);
+  color:var(--mute);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fin-val{
+  font-size:clamp(11.5px, min(1.42vw, 2.2vh), 28px);
+  font-weight:700;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fin-val.big{
+  font-size:clamp(12.5px, min(1.55vw, 2.4vh), 31px);
+  color:var(--gold);
+  letter-spacing:.02em;
+}
+.fin-sub{
+  font-size:clamp(7.5px, min(.8vw, 1.2vh), 14px);
+  color:var(--mute);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* QRIS BOX */
+.qris-card{
+  background:#ffffff;
+  color:#111111;
+  border-radius:clamp(5px, .55vw, 10px);
+  padding:clamp(3px, .4vh, 6px) clamp(3px, .4vw, 7px);
+  display:grid;
+  grid-template-rows:auto minmax(0, 1fr) auto;
+  align-items:center;
+  justify-items:center;
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+  text-align:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.25);
+}
+.qris-header{
+  width:100%;
+  text-align:left;
+  font-weight:800;
+  font-size:clamp(7.5px, min(.78vw, 1.2vh), 13px);
+  letter-spacing:.04em;
+  color:#1c1606;
+  line-height:1;
+}
+.qris-img-wrap{
+  width:100%;
+  height:100%;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1px 0;
+  overflow:hidden;
+}
+.qris-img-wrap img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  display:block;
+}
+.qris-foot{
+  width:100%;
+  border-top:1.2px solid #222;
+  padding-top:2px;
+  font-size:clamp(8px, min(.88vw, 1.38vh), 16px);
+  font-weight:700;
+  color:#111;
+  line-height:1.05;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* AGENDA MENDATANG (2 BULAN TERDEKAT) */
+.agenda-groups{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  gap:clamp(2px, .4vh, 7px);
+  min-height:0;
+  min-width:0;
+  height:100%;
+  overflow:hidden;
+}
+.agenda-group{
+  display:flex;
+  flex-direction:column;
+  gap:clamp(1px, .18vh, 3px);
+  min-width:0;
+}
+.agenda-month{
+  font-size:clamp(9.5px, min(1.08vw, 1.65vh), 20px);
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  line-height:1.08;
+  border-bottom:1px solid rgba(230,182,85,.28);
+  padding-bottom:1px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.agenda-items{
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(1px, .18vh, 3px);
+  min-width:0;
+}
+.agenda-items li{
+  font-size:clamp(10px, min(1.24vw, 1.92vh), 23px);
+  font-weight:600;
+  color:var(--text);
+  line-height:1.1;
+  padding-left:6px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* SECTION 3: HITUNG MUNDUR HARI BESAR ISLAM (MAKS 2 MOMEN) */
+.countdown-panel{
+  border-color:rgba(230,182,85,.72);
+  background:linear-gradient(155deg, rgba(230,182,85,.13), var(--bg2) 68%);
+}
+.cd-list{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(3px, .45vh, 7px);
+  min-height:0;
+  min-width:0;
+  height:100%;
+}
+.cd-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:clamp(3px, .42vh, 7px) clamp(7px, .75vw, 13px);
+  border-radius:clamp(5px, .6vw, 10px);
+  background:rgba(12,40,34,.62);
+  border:1px solid rgba(230,182,85,.32);
+  min-width:0;
+}
+.cd-item.is-active{
+  background:rgba(230,182,85,.18);
+  border-color:var(--gold);
+}
+.cd-main{
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  line-height:1.12;
+}
+.cd-name{
+  font-size:clamp(10.5px, min(1.26vw, 1.95vh), 24px);
+  font-weight:700;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cd-item.is-active .cd-name{
+  color:var(--gold);
+}
+.cd-sub{
+  font-size:clamp(8.5px, min(.92vw, 1.42vh), 17px);
+  color:var(--mute);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cd-badge{
+  flex-shrink:0;
+  padding:2px clamp(6px, .65vw, 11px);
+  border-radius:999px;
+  background:rgba(230,182,85,.18);
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-size:clamp(10px, min(1.16vw, 1.8vh), 22px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.cd-item.is-active .cd-badge{
+  background:var(--gold);
+  color:#1c1606;
+}
+
+/* PANEL RAMADAN: SIDE-BY-SIDE (MALAM INI UTAMA | MALAM BESOK LEBIH RINGKAS) */
+.ramadan-panel{
+  border-color:var(--gold);
+  background:linear-gradient(155deg, rgba(230,182,85,.16), var(--bg2) 65%);
+}
+.rmd-side-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 1.38fr) minmax(0, .92fr);
+  gap:clamp(5px, .65vw, 12px);
+  min-height:0;
+  min-width:0;
+  height:100%;
+  align-items:stretch;
+}
+.rmd-tonight{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  gap:1px;
+  padding:clamp(4px, .45vh, 8px) clamp(7px, .75vw, 13px);
+  border-radius:clamp(5px, .6vw, 10px);
+  background:rgba(230,182,85,.16);
+  border:1.5px solid var(--gold);
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+.rmd-head-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  line-height:1.05;
+}
+.rmd-badge-now{
+  display:inline-block;
+  padding:1.5px 7px;
+  border-radius:999px;
+  background:var(--gold);
+  color:#1c1606;
+  font-size:clamp(8.5px, min(.92vw, 1.42vh), 16px);
+  font-weight:800;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.rmd-night-tag{
+  font-size:clamp(8.5px, min(.9vw, 1.38vh), 15px);
+  color:var(--gold);
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.rmd-line{
+  font-size:clamp(10.5px, min(1.24vw, 1.92vh), 23px);
+  color:var(--text);
+  font-weight:600;
+  line-height:1.14;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.rmd-line strong{
+  color:var(--gold);
+  font-weight:700;
+}
+.rmd-tomorrow{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  gap:1px;
+  padding:clamp(4px, .42vh, 7px) clamp(7px, .7vw, 12px);
+  border-radius:clamp(5px, .55vw, 9px);
+  background:rgba(12,40,34,.65);
+  border:1px solid rgba(159,184,174,.34);
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+.rmd-badge-next{
+  display:inline-block;
+  align-self:flex-start;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(159,184,174,.18);
+  color:var(--mute);
+  font-size:clamp(7.5px, min(.8vw, 1.25vh), 14px);
+  font-weight:700;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  line-height:1.05;
+  white-space:nowrap;
+}
+.rmd-tomorrow-line{
+  font-size:clamp(9px, min(1.02vw, 1.58vh), 19px);
+  color:var(--mute);
+  font-weight:600;
+  line-height:1.12;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.rmd-tomorrow-line strong{
+  color:var(--text);
+  font-weight:600;
+}
+.rmd-eid-box{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  gap:2px;
+  padding:clamp(4px, .5vh, 8px) clamp(8px, .85vw, 14px);
+  border-radius:clamp(5px, .6vw, 10px);
+  background:rgba(230,182,85,.15);
+  border:1.5px solid var(--gold);
+  min-height:0;
+  min-width:0;
+  height:100%;
+  overflow:hidden;
+}
+.rmd-pending{
+  color:var(--mute);
+  font-style:italic;
+  font-weight:500;
+}
+
+/* KARTU WAKTU SALAT */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(6, minmax(0, 1fr));
+  gap:clamp(6px, 1vw, 18px);
+}
+.card{
+  border:2px solid var(--line);
+  border-radius:clamp(6px, .8vw, 14px);
+  padding:clamp(4px, .82vh, 13px) 4px;
+  text-align:center;
+  background:var(--bg2);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.card .n{
+  font-size:clamp(11px, min(1.5vw, 2.35vh), 29px);
+  color:var(--mute);
+  font-weight:600;
+  line-height:1.1;
+}
+.card .t{
+  font-size:clamp(19px, min(3.5vw, 5.4vh), 72px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  line-height:1.04;
+}
+.card .sub{
+  font-size:clamp(9px, min(1.06vw, 1.65vh), 20px);
+  color:var(--gold);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  line-height:1.1;
+  margin-top:2px;
+}
+.card.next{border-color:var(--gold);background:var(--gold);color:#1c1606}
+.card.next .n{color:#4a3a10}
+.card.next .sub{color:#2c2208}
+.card.past{opacity:.55}
+
+/* RUNNING TEXT */
+.ticker{
+  margin:0 calc(-1 * clamp(10px, 2vw, 36px));
+  background:var(--gold);
+  color:#1c1606;
+  overflow:hidden;
+  white-space:nowrap;
+  padding:clamp(4px, .8vh, 12px) 0;
+  font-size:clamp(12px, min(2vw, 3.1vh), 40px);
+  font-weight:700;
+  line-height:1.15;
+}
+.ticker div{display:inline-block;padding-left:100%;animation:run 60s linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.ticker div{animation-duration:180s}}
+
+/* =====================================================================
+   MODE FOKUS SERAGAM (MENJELANG AZAN, MENUJU IQAMAH, BERSIAP SHOLAT, SEDANG SHOLAT)
+   Urutan: 1. Wording di atas -> 2. Countdown / Pesan di tengah -> 3. Tanggal & Jam 1 baris di bawah
+   ===================================================================== */
+body.azan-focus,
+body.pray-focus{
+  background:#071a16;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(16px, 3vh, 40px);
+}
+body.azan-focus header,
+body.azan-focus .gallery-box,
+body.azan-focus .right-col,
+body.azan-focus .cards,
+body.azan-focus .ticker,
+body.pray-focus header,
+body.pray-focus .gallery-box,
+body.pray-focus .right-col,
+body.pray-focus .cards,
+body.pray-focus .ticker{
+  display:none !important;
+}
+body.azan-focus main,
+body.azan-focus .left-col,
+body.pray-focus main,
+body.pray-focus .left-col{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  padding:0;
+  margin:0;
+}
+body.azan-focus .top-time,
+body.azan-focus .top-time.critical-focus,
+body.pray-focus .top-time,
+body.pray-focus .top-time.critical-focus{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(12px, 2.2vh, 28px);
+  width:100%;
+  max-width:1280px;
+  padding:0;
+  margin:0;
+  opacity:1;
+}
+/* Saat sedang sholat, opacity redup ~25% agar jamaah fokus sholatnya */
+body.pray-focus .top-time,
+body.pray-focus .top-time.critical-focus{
+  opacity:0.25;
+}
+
+/* 1. Wording di paling atas */
+body.azan-focus .status,
+body.azan-focus .status.azan,
+body.azan-focus .status.is-critical,
+body.pray-focus .status,
+body.pray-focus .status.azan,
+body.pray-focus .status.is-critical{
+  order:1;
+  display:flex !important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  padding:clamp(6px, 1vh, 16px) clamp(12px, 2vw, 28px);
+  border:none;
+  background:transparent;
+  box-shadow:none;
+  text-align:center;
+}
+body.azan-focus .status .label,
+body.azan-focus .status.is-critical .label,
+body.pray-focus .status .label,
+body.pray-focus .status.is-critical .label{
+  font-size:clamp(26px, min(4.2vw, 6vh), 76px);
+  color:var(--gold);
+  font-weight:700;
+  line-height:1.15;
+  white-space:normal;
+}
+body.azan-focus .status .name,
+body.azan-focus .status.is-critical .name,
+body.pray-focus .status .name,
+body.pray-focus .status.is-critical .name{
+  display:none !important;
+}
+
+/* 2. Countdown / pesan utama di tengah */
+body.azan-focus .status .count,
+body.azan-focus .status.is-critical .count,
+body.pray-focus .status .count,
+body.pray-focus .status.is-critical .count{
+  order:2;
+  font-size:clamp(72px, min(17.5vw, 26vh), 280px);
+  color:var(--text);
+  font-weight:700;
+  line-height:1;
+  margin-top:clamp(6px, 1vh, 16px);
+}
+body.azan-focus .status .count.msg-mode,
+body.azan-focus .status.is-critical .count.msg-mode,
+body.pray-focus .status .count.msg-mode,
+body.pray-focus .status.is-critical .count.msg-mode{
+  font-size:clamp(42px, min(6.2vw, 9vh), 108px);
+  color:var(--text);
+  font-weight:700;
+  line-height:1.15;
+  margin-top:clamp(8px, 1.2vh, 18px);
+  white-space:normal;
+}
+
+/* 3. Tanggal & waktu saat ini 1 baris di paling bawah */
+body.azan-focus .clock,
+body.azan-focus .top-time.critical-focus .clock,
+body.pray-focus .clock,
+body.pray-focus .top-time.critical-focus .clock{
+  order:3;
+  display:block;
+  width:100%;
+  font-size:clamp(12px, min(1.55vw, 2.3vh), 28px);
+  color:var(--mute);
+  font-weight:600;
+  letter-spacing:.01em;
+  opacity:0.9;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-top:clamp(4px, .8vh, 12px);
+}
+body.azan-focus .clock small,
+body.pray-focus .clock small{
+  font-size:1em;
+  color:var(--gold);
+  margin-left:0;
+  font-weight:700;
+}
+
+/* ADAPTASI LAYAR PORTRAIT / HP VERTIKAL */
+@media (orientation:portrait) and (max-width:768px){
+  html,body:not(.pray-focus){height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
+  body:not(.pray-focus){display:flex;flex-direction:column;gap:10px;padding:10px 12px 0}
+  body:not(.pray-focus) main{grid-template-columns:1fr;gap:10px}
+  body:not(.pray-focus) .left-col{display:flex;flex-direction:column;gap:10px}
+  body:not(.pray-focus) .top-time,
+  body:not(.pray-focus) .top-time.critical-focus{grid-template-columns:1fr 1fr}
+  body:not(.pray-focus) .clock,
+  body:not(.pray-focus) .top-time.critical-focus .clock{font-size:clamp(34px, 11vw, 68px);opacity:1}
+  body:not(.pray-focus) .gallery-box{height:190px}
+  body:not(.pray-focus) .right-col{display:flex;flex-direction:column;gap:10px}
+  body:not(.pray-focus) .panel{height:auto;overflow:visible}
+  body:not(.pray-focus) .fin-list{display:flex;flex-direction:column;gap:8px}
+  body:not(.pray-focus) .fin-pair{grid-template-columns:1fr;gap:8px}
+  body:not(.pray-focus) .agenda-groups{height:auto;gap:10px}
+  body:not(.pray-focus) .agenda-items li{white-space:normal}
+  body:not(.pray-focus) .rmd-side-grid{grid-template-columns:1fr;gap:8px}
+  body:not(.pray-focus) .rmd-line,
+  body:not(.pray-focus) .rmd-tomorrow-line{white-space:normal}
+  body:not(.pray-focus) .qris-card{min-height:130px}
+  body:not(.pray-focus) .cards{grid-template-columns:repeat(3, 1fr);gap:6px}
+  body:not(.pray-focus) .ticker{margin:0 -12px}
+}
+
+#fs{position:fixed;right:8px;bottom:8px;opacity:.12;background:none;border:1px solid var(--mute);color:var(--text);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;z-index:10}
+#fs:hover,#fs:focus-visible{opacity:1}
+body.pray-focus #fs{opacity:.04}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-block">
+    <h1 id="mosque"></h1>
+    <div class="meta-line">
+      <span class="foundation-tag" id="foundation"></span>
+      <span class="meta-sep" id="metaSep">•</span>
+      <span id="loc"></span>
+    </div>
+  </div>
+  <div class="dates"><div id="masehi"></div><span id="hijri"></span></div>
+</header>
+
+<main>
+  <!-- KOLOM KIRI -->
+  <div class="left-col">
+    <div class="top-time" id="topTime">
+      <div class="clock" id="clock">--:--<small>--</small></div>
+      <div class="status" id="status">
+        <div class="label" id="slabel"></div>
+        <div class="name" id="sname"></div>
+        <div class="count" id="scount"></div>
+      </div>
+    </div>
+
+    <section class="gallery-box" aria-label="Galeri Kegiatan Masjid">
+      <div class="gallery-viewport">
+        <div class="gallery-track" id="galTrack"></div>
+      </div>
+      <div class="gallery-footer">
+        <div class="gal-dots" id="galDots"></div>
+        <div class="gal-caption" id="galCaption"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- KOLOM KANAN -->
+  <div class="right-col" id="rightCol">
+    <section class="panel" aria-label="Laporan Keuangan Mingguan">
+      <div class="panel-title" id="finTitle">Laporan Keuangan Mingguan</div>
+      <div class="finance-body">
+        <div class="fin-list" id="finList"></div>
+        <div class="qris-card">
+          <div class="qris-header">QRIS</div>
+          <div class="qris-img-wrap" id="qrisWrap"></div>
+          <div class="qris-foot" id="qrisLabel">Scan untuk Infaq</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Agenda Mendatang">
+      <div class="panel-title" id="agendaTitle">Agenda Mendatang</div>
+      <div class="agenda-groups" id="agendaGroups"></div>
+    </section>
+
+    <section class="panel countdown-panel" id="cdPanel" aria-label="Menjelang Hari Besar Islam">
+      <div class="panel-title" id="cdTitle">Menjelang Hari Besar Islam</div>
+      <div class="cd-list" id="cdList"></div>
+    </section>
+
+    <section class="panel ramadan-panel" id="rmdPanel" style="display:none" aria-label="Jadwal Imam dan Khatib Ramadan">
+      <div class="panel-title" id="rmdTitle">Ramadan Hari ke-1</div>
+      <div class="rmd-side-grid" id="rmdBody"></div>
+    </section>
+  </div>
+</main>
+
+<div class="cards" id="cards"></div>
+<div class="ticker"><div id="ticker"></div></div>
+<button id="fs" title="Layar penuh (F)">Layar penuh</button>
+
+<script src="config_masjid_-_v1.js"></script>
+<script>
+/* ===== PENGATURAN TEKNIS & SISTEM (TETAP DI FILE HTML) ===== */
+const SYSTEM_CONFIG = {
+  mosque: "Masjid Al-Ikhlas",
+  foundation: "Yayasan Al-Ikhlas Bandung",
+  location: "Bandung, Jawa Barat",
+  lat: -6.9175, lng: 107.6191, tz: 7,            // Bandung, WIB
+  fajrAngle: 20, ishaAngle: 18,                   // standar Kemenag RI
+  imsakOffsetMinutes: 10,                         // Jeda Imsak sebelum Subuh (menit)
+  offset: {Subuh:0, Zuhur:0, Asar:0, Magrib:0, Isya:0}, // koreksi manual (menit)
+
+  /* --- PENGATURAN FASE AZAN, IQAMAH, BEEP & MASA SALAT --- */
+  phases: {
+    preAzanCountdownSec: 15,                      // Hitung mundur sebelum azan (detik)
+
+    // Pengaturan bunyi BEEP saat masuk waktu Azan & masuk waktu Iqamah
+    beep: {
+      azanEnabled: true,                          // Bunyi beep saat memasuki waktu azan
+      azanCount: 3,                               // Jumlah bunyi beep saat azan (default 3x)
+      iqamahEnabled: true,                        // Bunyi beep saat memasuki waktu iqamah
+      iqamahCount: 3,                             // Jumlah bunyi beep saat iqamah (default 3x)
+      freqHz: 880,                                // Frekuensi nada beep (Hz)
+      beepDurationSec: 0.20,                      // Durasi tiap satu kali beep (detik)
+      intervalSec: 0.32                           // Jarak antar bunyi beep (detik)
+    },
+
+    // Total jeda dari waktu azan hingga iqamah (menit) - mencakup masa azan + salat sunnah
+    iqamahMinutes: { Subuh: 15, Zuhur: 10, Asar: 10, Magrib: 7, Isya: 10 },
+    preIqamahCountdownSec: 10,                    // Hitung mundur sebelum iqamah (detik)
+    iqamahBannerSec: 10,                          // Durasi tampilan pesan "Iqamah" sebelum layar redup (detik)
+    iqamahText: "Luruskan & Rapatkan Saf",        // Teks bebas saat masuk waktu Iqamah
+
+    // Durasi "Masa Salat" layar redup 75% & hanya jam digital (menit, bisa per waktu salat)
+    prayDurationMinutes: { Subuh: 15, Zuhur: 12, Asar: 12, Magrib: 10, Isya: 15 }
+  },
+
+  /* --- HITUNG MUNDUR HARI BESAR ISLAM (Otomatis Kalender Hijriah + Opsi Config) --- */
+  islamicCountdowns: {
+    title: "Menjelang Hari Besar Islam",
+    windowDays: 100,                              // Muncul mulai H-100 sebelum hari besar
+    maxShown: 2,                                  // Maksimal momen yang ditampilkan sekaligus
+    hijriOffsetDays: 0,                           // Koreksi global kalender Hijriah (-1, 0, +1 hari)
+
+    events: [
+      { id: "ramadan",   name: "Ramadan",          hMonth: 9,  hDay: 1,  isRamadan: true },
+      { id: "nuzulul",   name: "Nuzulul Qur'an",   hMonth: 9,  hDay: 17 },
+      { id: "idulfitri", name: "Idulfitri",        hMonth: 10, hDay: 1  },
+      { id: "iduladha",  name: "Iduladha",         hMonth: 12, hDay: 10 },
+      { id: "muharram",  name: "Tahun Baru Islam", hMonth: 1,  hDay: 1  },
+      { id: "maulid",    name: "Maulid Nabi SAW",  hMonth: 3,  hDay: 12 },
+      { id: "isramiraj", name: "Isra Mi'raj",      hMonth: 7,  hDay: 27 }
+    ],
+
+    manualOverrides: []
+  },
+
+  agendaMaxMonthsShown: 2,
+  galleryTiming: {
+    intervalSeconds: 6,
+    transitionMs: 650
+  }
+};
+
+const K = window.MASJID_KONTEN || {};
+const K_FIN = K.keuangan || {};
+const K_AG = K.kegiatanMendatang || {};
+const K_RM = K.imamDanKhatib || {};
+
+const CONFIG = {
+  ...SYSTEM_CONFIG,
+  finance: {
+    title: K_FIN.judul || "Laporan Keuangan Mingguan",
+    weeklyInfaq: K_FIN.pendapatanInfaqMingguIni || "Rp 0",
+    weeklyExpense: K_FIN.pengeluaranMingguIni || "Rp 0",
+    totalCash: K_FIN.totalSaldoKas || "Rp 0",
+    operationalBalance: K_FIN.sisaSaldoOperasional || "Rp 0",
+    bankBadge: K_FIN.kodeBank || "BANK",
+    accountNumber: K_FIN.nomorRekening || "-",
+    accountName: K_FIN.atasNamaRekening || "",
+    qrisImage: K_FIN.gambarQris || "assets/qris.png",
+    qrisLabel: K_FIN.teksBawahQris || "Scan untuk Infaq"
+  },
+  agenda: {
+    title: K_AG.judul || "Agenda Mendatang",
+    maxMonthsShown: SYSTEM_CONFIG.agendaMaxMonthsShown || 2,
+    groups: (K_AG.daftarBulan || []).map(b => ({
+      period: b.periode,
+      label: b.namaBulan,
+      items: b.kegiatan || []
+    }))
+  },
+  ramadanSchedule: {
+    enabled: K_RM.aktif !== undefined ? K_RM.aktif : true,
+    firstTarawihDate: K_RM.tanggalMalam1Tarawih || "",
+    eidDate: K_RM.tanggalSalatIdulfitri || "",
+    pendingText: K_RM.teksBelumTerisi || "Menunggu Konfirmasi",
+    nights: K_RM.jadwalMalam || [],
+    eidPrayer: K_RM.salatIdulfitri || { imam: "", khatib: "", tema: "" }
+  },
+  gallery: {
+    intervalSeconds: SYSTEM_CONFIG.galleryTiming.intervalSeconds,
+    transitionMs: SYSTEM_CONFIG.galleryTiming.transitionMs,
+    slides: (K.dokumentasiKegiatan || []).map(s => ({
+      image: s.foto,
+      caption: s.keterangan
+    }))
+  },
+  announcements: K.runningText || []
+};
+/* ==================================== */
+
+const RAD=Math.PI/180, TZ="Asia/Jakarta";
+const sin=a=>Math.sin(a*RAD), cos=a=>Math.cos(a*RAD), tan=a=>Math.tan(a*RAD);
+const norm=(x,m)=>((x%m)+m)%m;
+
+function calc(y,m,d){ // m: 0-11
+  const jd=Date.UTC(y,m,d,5)/864e5+2440587.5, n=jd-2451545;
+  const g=norm(357.529+.98560028*n,360), q=norm(280.459+.98564736*n,360);
+  const L=q+1.915*sin(g)+.02*sin(2*g), e=23.439-3.6e-7*n;
+  let ra=Math.atan2(cos(e)*sin(L),cos(L))/RAD/15; ra=norm(ra,24);
+  const dec=Math.asin(sin(e)*sin(L))/RAD;
+  let eq=q/15-ra; eq=((eq+12)%24+24)%24-12;
+  const noon=12+CONFIG.tz-CONFIG.lng/15-eq, la=CONFIG.lat;
+  const ha=a=>Math.acos((sin(a)-sin(dec)*sin(la))/(cos(dec)*cos(la)))/RAD/15;
+  const asrAlt=Math.atan(1/(1+tan(Math.abs(la-dec))))/RAD;
+  const H={
+    Subuh:noon-ha(-CONFIG.fajrAngle)+2/60, Syuruq:noon-ha(-.833),
+    Zuhur:noon+2/60, Asar:noon+ha(asrAlt)+2/60,
+    Magrib:noon+ha(-.833)+2/60, Isya:noon+ha(-CONFIG.ishaAngle)+2/60};
+  const base=Date.UTC(y,m,d)-CONFIG.tz*36e5, out={};
+  for(const k in H) out[k]=base+Math.round((H[k]*60+(CONFIG.offset[k]||0)))*6e4;
+  out.Imsak = out.Subuh - ((CONFIG.imsakOffsetMinutes ?? 10) * 6e4);
+  return out;
+}
+function wib(ms){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"numeric",day:"numeric",weekday:"short"}).formatToParts(ms).map(x=>[x.type,x.value]));
+  return {y:+p.year,m:+p.month-1,d:+p.day,wd:p.weekday};
+}
+const hm=ms=>new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(ms);
+const hms=s=>{s=Math.max(0,Math.ceil(s/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60,p=x=>String(x).padStart(2,"0");return (h?h+":":"")+p(m)+":"+p(c)};
+const $=id=>document.getElementById(id);
+
+function parseIsoDayNoon(isoStr){
+  if(!isoStr || typeof isoStr !== "string") return null;
+  const parts = isoStr.trim().split("-").map(Number);
+  if(parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+  return Date.UTC(parts[0], parts[1] - 1, parts[2], 12);
+}
+
+/* === AUDIO BEEP OFFLINE (WEB AUDIO API: ADJUSTABLE JUMLAH BEEP UNTUK AZAN & IQAMAH) === */
+let audioCtx = null;
+function unlockAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+  }catch(e){}
+}
+["click","touchstart","keydown"].forEach(ev => addEventListener(ev, unlockAudio, {passive:true}));
+
+let pendingBeepCount = null;
+function runOscillators(repeats){
+  const bCfg = (CONFIG.phases && CONFIG.phases.beep) || {};
+  const freq = bCfg.freqHz || 880;
+  const dur = Math.max(0.05, Math.min(1.0, bCfg.beepDurationSec || 0.20));
+  const step = Math.max(dur + 0.04, bCfg.intervalSec || 0.32);
+
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const trigger = () => {
+    const t0 = audioCtx.currentTime;
+    for(let i = 0; i < repeats; i++){
+      const startAt = t0 + i * step;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, startAt);
+      gain.gain.setValueAtTime(0.001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.45, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + dur + 0.02);
+    }
+  };
+
+  if(audioCtx.state === "suspended"){
+    audioCtx.resume().then(trigger).catch(() => { pendingBeepCount = repeats; });
+  } else {
+    trigger();
+  }
+}
+
+function playBeepSequence(count){
+  const bCfg = (CONFIG.phases && CONFIG.phases.beep) || {};
+  const repeats = Math.max(1, Math.min(12, parseInt(count ?? bCfg.azanCount ?? 3, 10) || 3));
+  try{
+    runOscillators(repeats);
+  }catch(e){
+    pendingBeepCount = repeats;
+  }
+}
+
+// Flush pending beep if user interacts right after page load / sim jump
+(function bindFlushBeep(){
+  const flush = () => {
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+    }catch(e){}
+    if(pendingBeepCount){
+      const c = pendingBeepCount;
+      pendingBeepCount = null;
+      try{ runOscillators(c); }catch(e){}
+    }
+  };
+  ["click","touchstart","keydown"].forEach(ev => addEventListener(ev, flush, {passive:true}));
+})();
+
+function playAzanBeep(){
+  const bCfg = (CONFIG.phases && CONFIG.phases.beep) || {};
+  const enabled = bCfg.azanEnabled !== undefined ? bCfg.azanEnabled : (CONFIG.phases.beepOnAzan !== false);
+  if(!enabled) return;
+  playBeepSequence(bCfg.azanCount ?? 3);
+}
+
+function playIqamahBeep(){
+  const bCfg = (CONFIG.phases && CONFIG.phases.beep) || {};
+  if(bCfg.iqamahEnabled === false) return;
+  playBeepSequence(bCfg.iqamahCount ?? 3);
+}
+
+/* RENDER HEADER & TICKER */
+$("mosque").textContent=CONFIG.mosque;
+const fndText=(CONFIG.foundation||"").trim();
+const locText=(CONFIG.location||"").trim();
+$("foundation").textContent=fndText;
+$("loc").textContent=locText;
+$("metaSep").style.display=(fndText && locText) ? "" : "none";
+$("ticker").textContent=CONFIG.announcements.join("   ✦   ");
+
+/* RENDER LAPORAN KEUANGAN & QRIS */
+(function renderFinance(){
+  const f = CONFIG.finance;
+  $("finTitle").textContent = f.title;
+  $("qrisLabel").textContent = f.qrisLabel;
+
+  const iconIncome = `<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>`;
+  const iconExpense = `<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>`;
+  const iconCash = `<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`;
+  const iconOps = `<svg viewBox="0 0 24 24"><path d="M3 7h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 13h4"/><path d="M3 7l3-3h12l3 3"/></svg>`;
+
+  $("finList").innerHTML = `
+    <div class="fin-pair">
+      <div class="fin-row">
+        <div class="fin-ico">${iconIncome}</div>
+        <div class="fin-info">
+          <div class="fin-lbl">Pendapatan Infaq Minggu Ini</div>
+          <div class="fin-val">${f.weeklyInfaq}</div>
+        </div>
+      </div>
+      <div class="fin-row">
+        <div class="fin-ico">${iconExpense}</div>
+        <div class="fin-info">
+          <div class="fin-lbl">Pengeluaran Minggu Ini</div>
+          <div class="fin-val">${f.weeklyExpense}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fin-pair">
+      <div class="fin-row">
+        <div class="fin-ico">${iconCash}</div>
+        <div class="fin-info">
+          <div class="fin-lbl">Total Saldo Kas</div>
+          <div class="fin-val">${f.totalCash}</div>
+        </div>
+      </div>
+      <div class="fin-row">
+        <div class="fin-ico">${iconOps}</div>
+        <div class="fin-info">
+          <div class="fin-lbl">Sisa Saldo Operasional</div>
+          <div class="fin-val">${f.operationalBalance}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fin-row">
+      <div class="fin-ico">${f.bankBadge}</div>
+      <div class="fin-info">
+        <div class="fin-lbl">Rekening Infaq (${f.bankBadge})</div>
+        <div class="fin-val big">${f.accountNumber}</div>
+        <div class="fin-sub">${f.accountName}</div>
+      </div>
+    </div>
+  `;
+
+  const qrisWrap = $("qrisWrap");
+  const img = document.createElement("img");
+  img.alt = "QRIS Infaq Masjid";
+  img.src = f.qrisImage;
+  img.onerror = () => {
+    qrisWrap.innerHTML = `<div style="padding:3px;border:1.2px dashed #888;border-radius:4px;font-size:clamp(7px, min(.8vw, 1.25vh), 13px);color:#444;line-height:1.15;word-break:break-word">File QRIS:<br><b>${f.qrisImage}</b></div>`;
+  };
+  qrisWrap.appendChild(img);
+})();
+
+/* RENDER AGENDA MENDATANG: BULAN AKTIF / TERDEKAT SEBANYAK 2 BULAN SAJA */
+function renderAgendaForDate(w){
+  const ag = CONFIG.agenda;
+  $("agendaTitle").textContent = ag.title;
+  const currentYM = `${w.y}-${String(w.m + 1).padStart(2, "0")}`;
+  const allGroups = (ag.groups || [])
+    .filter(g => Array.isArray(g.items) && g.items.length > 0)
+    .sort((a, b) => (a.period || "").localeCompare(b.period || ""));
+
+  let activeGroups = allGroups.filter(g => (g.period || "") >= currentYM);
+  if(!activeGroups.length) activeGroups = allGroups.slice(-(ag.maxMonthsShown || 2));
+  const shown = activeGroups.slice(0, ag.maxMonthsShown || 2);
+
+  $("agendaGroups").innerHTML = shown.map(grp => {
+    const listHtml = grp.items.map(item => `<li>${item}</li>`).join("");
+    return `
+      <div class="agenda-group">
+        <div class="agenda-month">${grp.label || grp.period}</div>
+        <ul class="agenda-items">${listHtml}</ul>
+      </div>
+    `;
+  }).join("");
+}
+
+/* KALENDER HIJRIAH & LOGIKA RAMADAN / IDULFITRI / HARI BESAR ISLAM */
+const hijriPartsFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+  timeZone: TZ, day: "numeric", month: "numeric", year: "numeric"
+});
+const masehiShortFmt = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TZ, day: "numeric", month: "short", year: "numeric"
+});
+
+function getHijriParts(ms){
+  try{
+    const parts = Object.fromEntries(hijriPartsFmt.formatToParts(ms).map(p => [p.type, p.value]));
+    return { hy: parseInt(parts.year, 10), hm: parseInt(parts.month, 10), hd: parseInt(parts.day, 10) };
+  }catch(e){
+    return null;
+  }
+}
+
+function resolveRamadanWindow(w){
+  const todayNoonUtc = Date.UTC(w.y, w.m, w.d, 12);
+  const rCfg = CONFIG.ramadanSchedule || {};
+  const cdCfg = CONFIG.islamicCountdowns || {};
+  const offsetDays = cdCfg.hijriOffsetDays || 0;
+
+  let overrideStartMs = null;
+  let overrideEidMs = null;
+  for(const ov of (cdCfg.manualOverrides || [])){
+    if(!ov || !ov.date) continue;
+    const ms = parseIsoDayNoon(ov.date);
+    if(!ms) continue;
+    if(ov.isRamadan || ov.id === "ramadan") overrideStartMs = ms;
+    if(ov.id === "idulfitri") overrideEidMs = ms;
+  }
+
+  let firstTarawihMs = parseIsoDayNoon(rCfg.firstTarawihDate) || overrideStartMs;
+  if(!firstTarawihMs){
+    for(let d = -35; d <= 370; d++){
+      const scanMs = todayNoonUtc + d * 864e5;
+      const h = getHijriParts(scanMs - offsetDays * 864e5);
+      if(h && h.hm === 9 && h.hd === 1){
+        firstTarawihMs = scanMs;
+        break;
+      }
+    }
+  }
+
+  let eidMs = parseIsoDayNoon(rCfg.eidDate) || overrideEidMs;
+  if(!eidMs && firstTarawihMs){
+    for(let d = 27; d <= 32; d++){
+      const scanMs = firstTarawihMs + d * 864e5;
+      const h = getHijriParts(scanMs - offsetDays * 864e5);
+      if(h && h.hm === 10 && h.hd === 1){
+        eidMs = scanMs;
+        break;
+      }
+    }
+    if(!eidMs){
+      eidMs = firstTarawihMs + 30 * 864e5;
+    }
+  }
+
+  if(!firstTarawihMs || !eidMs){
+    return { mode: "none", todayNoonUtc };
+  }
+
+  const daysSinceTarawih1 = Math.round((todayNoonUtc - firstTarawihMs) / 864e5);
+  const daysSinceEid = Math.round((todayNoonUtc - eidMs) / 864e5);
+
+  if(daysSinceEid === 0){
+    return { mode: "eid", todayNoonUtc, firstTarawihMs, eidMs };
+  }
+
+  if(daysSinceEid > 0){
+    return { mode: "none", todayNoonUtc, firstTarawihMs, eidMs };
+  }
+
+  if(daysSinceTarawih1 >= 0 && daysSinceEid < 0){
+    const nightIndex = daysSinceTarawih1;
+    const puasaDay = daysSinceTarawih1;
+    return {
+      mode: "ramadan",
+      todayNoonUtc,
+      firstTarawihMs,
+      eidMs,
+      nightIndex,
+      puasaDay
+    };
+  }
+
+  return { mode: "none", todayNoonUtc, firstTarawihMs, eidMs };
+}
+
+function fmtDutyLine(label, val, pendingText, isCompact){
+  const cls = isCompact ? "rmd-tomorrow-line" : "rmd-line";
+  const clean = (val || "").trim();
+  if(!clean){
+    return `<div class="${cls}"><strong>${label}:</strong> <span class="rmd-pending">${pendingText}</span></div>`;
+  }
+  return `<div class="${cls}"><strong>${label}:</strong> ${clean}</div>`;
+}
+
+function renderRamadanOrHolidays(w){
+  const cdPanel = $("cdPanel");
+  const rmdPanel = $("rmdPanel");
+  const rightCol = $("rightCol");
+  const rmdBody = $("rmdBody");
+  const rCfg = CONFIG.ramadanSchedule || {};
+  const pendingText = rCfg.pendingText || "Menunggu Konfirmasi";
+
+  const status = (rCfg.enabled !== false) ? resolveRamadanWindow(w) : { mode: "none", todayNoonUtc: Date.UTC(w.y, w.m, w.d, 12) };
+
+  if(status.mode === "ramadan"){
+    cdPanel.style.display = "none";
+    rmdPanel.style.display = "";
+    rightCol.classList.remove("no-bottom");
+    rmdBody.className = "rmd-side-grid";
+    rmdBody.style.gridTemplateRows = "";
+
+    const dayLabel = status.puasaDay <= 0
+      ? "Malam 1 Tarawih"
+      : `Ramadan Hari ke-${status.puasaDay}`;
+    $("rmdTitle").textContent = dayLabel;
+
+    const nights = Array.isArray(rCfg.nights) ? rCfg.nights : [];
+    const tonightSlot = nights[status.nightIndex] || null;
+    const tomorrowSlot = nights[status.nightIndex + 1] || null;
+
+    const nightNumber = status.nightIndex + 1;
+    const nextNightNumber = status.nightIndex + 2;
+
+    const tonightDateStr = masehiShortFmt.format(status.todayNoonUtc);
+    const tomorrowDateStr = masehiShortFmt.format(status.todayNoonUtc + 864e5);
+
+    const tImam = tonightSlot ? tonightSlot.imam : "";
+    const tKhatib = tonightSlot ? tonightSlot.khatib : "";
+    const tTema = tonightSlot ? tonightSlot.tema : "";
+
+    const nImam = tomorrowSlot ? tomorrowSlot.imam : "";
+    const nKhatib = tomorrowSlot ? tomorrowSlot.khatib : "";
+    const nTema = tomorrowSlot ? tomorrowSlot.tema : "";
+
+    rmdBody.innerHTML = `
+      <div class="rmd-tonight">
+        <div class="rmd-head-row">
+          <span class="rmd-badge-now">${tonightDateStr}</span>
+          <span class="rmd-night-tag">Malam ke-${nightNumber}</span>
+        </div>
+        ${fmtDutyLine("Imam Tarawih", tImam, pendingText, false)}
+        ${fmtDutyLine("Khatib", tKhatib, pendingText, false)}
+        ${fmtDutyLine("Tema", tTema, pendingText, false)}
+      </div>
+      <div class="rmd-tomorrow">
+        <div class="rmd-head-row">
+          <span class="rmd-badge-next">${tomorrowDateStr}</span>
+          <span class="rmd-night-tag" style="color:var(--mute)">Malam ke-${nextNightNumber}</span>
+        </div>
+        ${fmtDutyLine("Imam Tarawih", nImam, pendingText, true)}
+        ${fmtDutyLine("Khatib", nKhatib, pendingText, true)}
+        ${fmtDutyLine("Tema", nTema, pendingText, true)}
+      </div>
+    `;
+    return;
+  }
+
+  if(status.mode === "eid"){
+    cdPanel.style.display = "none";
+    rmdPanel.style.display = "";
+    rightCol.classList.remove("no-bottom");
+    rmdBody.className = "";
+    rmdBody.style.display = "block";
+    rmdBody.style.height = "100%";
+
+    $("rmdTitle").textContent = "Salat Idulfitri";
+    const eid = rCfg.eidPrayer || {};
+    rmdBody.innerHTML = `
+      <div class="rmd-eid-box">
+        <div class="rmd-head-row">
+          <span class="rmd-badge-now">HARI RAYA IDULFITRI</span>
+          <span class="rmd-night-tag">1 Syawal</span>
+        </div>
+        ${fmtDutyLine("Imam Salat Idulfitri", eid.imam, pendingText, false)}
+        ${fmtDutyLine("Khatib", eid.khatib, pendingText, false)}
+        ${fmtDutyLine("Tema Ceramah", eid.tema, pendingText, false)}
+      </div>
+    `;
+    return;
+  }
+
+  // Mode normal (di luar Ramadan & setelah H+1 Idulfitri): tampilkan Hari Besar Islam (maks 2 momen dalam H-100)
+  rmdPanel.style.display = "none";
+  rmdBody.className = "rmd-side-grid";
+  rmdBody.style.display = "";
+  rmdBody.style.height = "";
+  rmdBody.style.gridTemplateRows = "";
+
+  const cfg = CONFIG.islamicCountdowns || {};
+  const listEl = $("cdList");
+  $("cdTitle").textContent = cfg.title || "Menjelang Hari Besar Islam";
+
+  const windowDays = cfg.windowDays ?? 100;
+  const maxShown = cfg.maxShown ?? 2;
+  const offsetDays = cfg.hijriOffsetDays || 0;
+  const todayNoonUtc = status.todayNoonUtc;
+
+  const autoMap = {};
+  for(let d = 0; d <= 370; d++){
+    const scanMs = todayNoonUtc + d * 864e5;
+    const h = getHijriParts(scanMs - offsetDays * 864e5);
+    if(!h) continue;
+
+    for(const ev of (cfg.events || [])){
+      if(autoMap[ev.id]) continue;
+      if(h.hm === ev.hMonth && h.hd === ev.hDay){
+        autoMap[ev.id] = {
+          id: ev.id,
+          name: `${ev.name} ${h.hy} H`,
+          daysLeft: d,
+          targetMs: scanMs
+        };
+      }
+    }
+  }
+
+  for(const ov of (cfg.manualOverrides || [])){
+    if(!ov || !ov.date) continue;
+    const ms = parseIsoDayNoon(ov.date);
+    if(!ms) continue;
+    const diffDays = Math.round((ms - todayNoonUtc) / 864e5);
+    const key = ov.id || ov.name;
+    if(diffDays >= 0){
+      autoMap[key] = {
+        id: key,
+        name: ov.name,
+        daysLeft: diffDays,
+        targetMs: ms
+      };
+    } else {
+      delete autoMap[key];
+    }
+  }
+
+  const upcoming = Object.values(autoMap)
+    .filter(item => item.daysLeft >= 0 && item.daysLeft <= windowDays)
+    .sort((a, b) => a.daysLeft - b.daysLeft)
+    .slice(0, maxShown);
+
+  if(!upcoming.length){
+    cdPanel.style.display = "none";
+    rightCol.classList.add("no-bottom");
+    return;
+  }
+
+  cdPanel.style.display = "";
+  rightCol.classList.remove("no-bottom");
+  listEl.innerHTML = upcoming.map(item => `
+    <div class="cd-item ${item.daysLeft === 0 ? "is-active" : ""}">
+      <div class="cd-main">
+        <div class="cd-name">${item.name}</div>
+        <div class="cd-sub">Est. ${masehiShortFmt.format(item.targetMs)}</div>
+      </div>
+      <div class="cd-badge">${item.daysLeft === 0 ? "Hari Ini" : `H-${item.daysLeft}`}</div>
+    </div>
+  `).join("");
+}
+
+/* RENDER GALERI OTOMATIS: 1 FOTO PER TAMPIL, GESER KE KANAN TERUS-MENERUS */
+(function initGallery(){
+  const g = CONFIG.gallery;
+  const slides = g.slides || [];
+  if(!slides.length) return;
+
+  const track = $("galTrack");
+  const dotsEl = $("galDots");
+  const captionEl = $("galCaption");
+  const dur = g.transitionMs || 650;
+
+  function createSlideEl(s){
+    const item = document.createElement("div");
+    item.className = "gallery-item";
+    const img = document.createElement("img");
+    img.src = s.image;
+    img.alt = s.caption || "Foto Kegiatan Masjid";
+    img.onerror = () => {
+      item.innerHTML = `<div class="gallery-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-7 6"/></svg>
+        <span>${s.image}</span>
+      </div>`;
+    };
+    item.appendChild(img);
+    return item;
+  }
+
+  let idx = 0;
+
+  function updateMeta(activeIdx){
+    dotsEl.innerHTML = slides.map((_, i) =>
+      `<span class="gal-dot ${i === activeIdx ? "active" : ""}"></span>`
+    ).join("");
+    captionEl.textContent = slides[activeIdx].caption || "";
+  }
+
+  track.appendChild(createSlideEl(slides[0]));
+  updateMeta(0);
+
+  if(slides.length <= 1 || !(g.intervalSeconds > 0)) return;
+
+  function slideRight(){
+    if(document.body.classList.contains("pray-focus")) return;
+    const nextIdx = (idx + 1) % slides.length;
+    const nextEl = createSlideEl(slides[nextIdx]);
+    track.style.transition = "none";
+    track.insertBefore(nextEl, track.firstChild);
+    track.style.transform = "translateX(-100%)";
+
+    void track.offsetWidth;
+
+    track.style.transition = `transform ${dur}ms ease-in-out`;
+    track.style.transform = "translateX(0%)";
+    updateMeta(nextIdx);
+
+    setTimeout(() => {
+      if(track.children.length > 1){
+        track.removeChild(track.lastChild);
+      }
+      track.style.transition = "none";
+      track.style.transform = "translateX(0%)";
+      idx = nextIdx;
+    }, dur + 30);
+  }
+
+  setInterval(slideRight, g.intervalSeconds * 1000);
+})();
+
+/* KARTU WAKTU SALAT (IMSAK SEBAGAI SUB-KETERANGAN DI KARTU SUBUH) */
+const ORDER=["Subuh","Syuruq","Zuhur","Asar","Magrib","Isya"];
+$("cards").innerHTML=ORDER.map(k=>`<div class="card" id="c-${k}"><div class="n">${k}</div><div class="t">--:--</div>${k==="Subuh"?'<div class="sub" id="imsakSub">Imsak --:--</div>':""}</div>`).join("");
+
+let day="",T,T2, lastBeepKey="";
+function load(now){
+  const w=wib(now), key=w.y+"-"+w.m+"-"+w.d;
+  if(key===day) return; day=key;
+  T=calc(w.y,w.m,w.d); T2=calc(...(()=>{const n=wib(now+864e5);return [n.y,n.m,n.d]})());
+  const fri=w.wd==="Fri";
+  ORDER.forEach(k=>{const c=$("c-"+k);c.querySelector(".t").textContent=hm(T[k]);c.querySelector(".n").textContent=(k==="Zuhur"&&fri)?"Jumat":k});
+  const imsakEl=$("imsakSub");
+  if(imsakEl) imsakEl.textContent="Imsak "+hm(T.Imsak);
+  $("masehi").textContent=new Intl.DateTimeFormat("id-ID",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+  try{$("hijri").textContent=new Intl.DateTimeFormat("id-u-ca-islamic-umalqura",{timeZone:TZ,day:"numeric",month:"long",year:"numeric"}).format(now).replace(/ H$/,"")+" H"}catch(e){}
+  renderAgendaForDate(w);
+  renderRamadanOrHolidays(w);
+}
+
+let simOffsetMs = 0;
+let hasSimOffset = false;
+(function initSimParam(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    const simStr = params.get("sim");
+    const simMsStr = params.get("simMs");
+    if(simMsStr && !Number.isNaN(Number(simMsStr))){
+      simOffsetMs = Number(simMsStr) - Date.now();
+      hasSimOffset = true;
+    } else if(simStr){
+      const parts = simStr.trim().split(":").map(Number);
+      if(parts.length >= 2 && !parts.some(Number.isNaN)){
+        const w = wib(Date.now());
+        const targetUtc = Date.UTC(w.y, w.m, w.d, parts[0] || 0, parts[1] || 0, parts[2] || 0) - CONFIG.tz * 36e5;
+        simOffsetMs = targetUtc - Date.now();
+        hasSimOffset = true;
+      }
+    }
+  }catch(e){}
+})();
+
+window.setSimTime = function(timeOrOffset){
+  if(timeOrOffset === null || timeOrOffset === undefined){
+    simOffsetMs = 0;
+    hasSimOffset = false;
+    return;
+  }
+  if(typeof timeOrOffset === "string"){
+    const parts = timeOrOffset.trim().split(":").map(Number);
+    if(parts.length >= 2 && !parts.some(Number.isNaN)){
+      const w = wib(Date.now());
+      const targetUtc = Date.UTC(w.y, w.m, w.d, parts[0] || 0, parts[1] || 0, parts[2] || 0) - CONFIG.tz * 36e5;
+      simOffsetMs = targetUtc - Date.now();
+      hasSimOffset = true;
+    }
+  } else if(typeof timeOrOffset === "number"){
+    simOffsetMs = timeOrOffset;
+    hasSimOffset = true;
+  }
+};
+
+function getCurrentTimeMs(){
+  return hasSimOffset ? (Date.now() + simOffsetMs) : Date.now();
+}
+
+const masehiFocusFmt = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TZ, weekday: "short", day: "numeric", month: "short", year: "numeric"
+});
+const hijriFocusFmt = new Intl.DateTimeFormat("id-u-ca-islamic-umalqura", {
+  timeZone: TZ, day: "numeric", month: "long", year: "numeric"
+});
+const clockSecFmt = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+});
+
+function formatAzanBottomLine(now){
+  const mStr = masehiFocusFmt.format(now);
+  let hStr = "";
+  try{
+    hStr = hijriFocusFmt.format(now).replace(/ H$/,"") + " H";
+  }catch(e){}
+  const tStr = clockSecFmt.format(now) + " WIB";
+  return [mStr, hStr, tStr].filter(Boolean).join(" • ");
+}
+
+function tick(){
+  const now=getCurrentTimeMs(); load(now);
+  const defaultClockHtml = hm(now)+"<small>"+new Intl.DateTimeFormat("en-GB",{timeZone:TZ,second:"2-digit"}).format(now)+"</small>";
+  $("clock").innerHTML = defaultClockHtml;
+
+  const P=["Subuh","Zuhur","Asar","Magrib","Isya"];
+  const ph = CONFIG.phases;
+  const preAzanMs = (ph.preAzanCountdownSec ?? 15) * 1000;
+  const preIqMs   = (ph.preIqamahCountdownSec ?? 10) * 1000;
+  const iqBanMs   = (ph.iqamahBannerSec ?? 10) * 1000;
+
+  const topTime=$("topTime");
+  const st=$("status");
+  const scount=$("scount");
+  topTime.className="top-time";
+  st.className="status";
+  scount.className="count";
+  document.body.classList.remove("azan-focus", "pray-focus");
+
+  let handled=false, nextKey=null;
+
+  for(const k of P){
+    const azanAt = T[k];
+    const iqMin  = (ph.iqamahMinutes && ph.iqamahMinutes[k]) || 10;
+    const iqAt   = azanAt + iqMin * 60000;
+    const prayMin = (ph.prayDurationMinutes && ph.prayDurationMinutes[k]) || 12;
+    const prayEnd = iqAt + iqBanMs + prayMin * 60000;
+    const namaSalat = (k === "Zuhur" && wib(now).wd === "Fri") ? "Jumat" : k;
+
+    // 1. COUNTDOWN 15 DETIK SEBELUM AZAN -> PAKAI FORMAT FOKUS 100% OPACITY ("memasuki waktu sholat <waktu>")
+    if(now >= azanAt - preAzanMs && now < azanAt){
+      handled = true; nextKey = k;
+      document.body.classList.add("azan-focus");
+      st.classList.add("pre-azan", "is-critical");
+      $("slabel").textContent = "memasuki waktu sholat " + namaSalat.toLowerCase();
+      $("sname").textContent  = namaSalat;
+      scount.textContent      = hms(azanAt - now);
+      $("clock").textContent  = formatAzanBottomLine(now);
+      break;
+    }
+
+    // 2. TEPAT WAKTU AZAN -> BUNYI BEEP & LANGSUNG FOKUS COUNTDOWN MENUJU IQAMAH (100% OPACITY)
+    if(now >= azanAt && now < iqAt - preIqMs){
+      const beepId = day + "-" + k + "-azan";
+      if(lastBeepKey !== beepId && (now - azanAt) < 5000){
+        lastBeepKey = beepId;
+        playAzanBeep();
+      }
+      handled = true; nextKey = k;
+      document.body.classList.add("azan-focus");
+      $("slabel").textContent = "Menuju Iqamah " + namaSalat;
+      $("sname").textContent  = namaSalat;
+      scount.textContent      = hms(iqAt - now);
+      $("clock").textContent  = formatAzanBottomLine(now);
+      break;
+    }
+
+    // 4. COUNTDOWN 10 DETIK SEBELUM IQAMAH (TETAP DALAM MODE MENUJU IQAMAH 100% OPACITY)
+    if(now >= iqAt - preIqMs && now < iqAt){
+      handled = true; nextKey = k;
+      document.body.classList.add("azan-focus");
+      st.classList.add("pre-iq", "is-critical");
+      $("slabel").textContent = "Menuju Iqamah " + namaSalat;
+      $("sname").textContent  = namaSalat;
+      scount.textContent      = hms(iqAt - now);
+      $("clock").textContent  = formatAzanBottomLine(now);
+      break;
+    }
+
+    // 5. BERSIAP SHOLAT / IQAMAH -> FORMAT FOKUS SERAGAM (100% OPACITY)
+    if(now >= iqAt && now < iqAt + iqBanMs){
+      const beepId = day + "-" + k + "-iqamah";
+      if(lastBeepKey !== beepId && (now - iqAt) < 5000){
+        lastBeepKey = beepId;
+        playIqamahBeep();
+      }
+      handled = true; nextKey = k;
+      document.body.classList.add("azan-focus");
+      st.classList.add("iq-now", "is-critical");
+      $("slabel").textContent = "Bersiap Sholat " + namaSalat;
+      $("sname").textContent  = namaSalat;
+      scount.className        = "count msg-mode";
+      scount.textContent      = ph.iqamahText || "Luruskan & Rapatkan Saf";
+      $("clock").textContent  = formatAzanBottomLine(now);
+      break;
+    }
+
+    // 6. SEDANG SHOLAT BERLANGSUNG -> FORMAT FOKUS SERAGAM DENGAN OPACITY REDUPS (~25%)
+    if(now >= iqAt + iqBanMs && now < prayEnd){
+      handled = true; nextKey = k;
+      document.body.classList.add("pray-focus");
+      st.classList.add("is-critical");
+      $("slabel").textContent = "sedang sholat berjamaah " + namaSalat.toLowerCase();
+      $("sname").textContent  = namaSalat;
+      scount.textContent      = hms(prayEnd - now);
+      $("clock").textContent  = formatAzanBottomLine(now);
+      break;
+    }
+  }
+
+  // DEFAULT TAMPILAN: MENUJU AZAN BERIKUTNYA (Jam sekarang tetap paling besar)
+  if(!handled){
+    let nk=P.find(k=>T[k]>now), at;
+    if(nk) at=T[nk]; else {nk="Subuh";at=T2.Subuh}
+    nextKey=nk;
+    $("slabel").textContent="Menuju azan";
+    $("sname").textContent=nk;
+    scount.textContent=hms(at-now);
+  }
+
+  ORDER.forEach(k=>{
+    const c=$("c-"+k);
+    c.classList.toggle("next",k===nextKey);
+    c.classList.toggle("past",k!==nextKey&&T[k]<now);
+  });
+}
+tick(); setInterval(tick,250);
+const fs=()=>{unlockAudio();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$("fs").onclick=fs; addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F")fs()}); addEventListener("dblclick",fs);
+</script>
+</body>
+</html>
